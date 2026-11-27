@@ -250,4 +250,3 @@ main > section:not(.hero) { padding-block: clamp(72px, 11vw, 160px); }
   * { transition-duration: .01ms !important; }
 }
 
-.copy { margin-top: 18px; cursor: pointer; font: 500 16px/1 inherit; }

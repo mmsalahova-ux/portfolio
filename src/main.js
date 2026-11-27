@@ -40,18 +40,3 @@
       .from('#bigname', { yPercent: 40, opacity: 0, duration: 1.1 }, 0.25);
   }
 })();
-
-// Copy the address (mailto: links do not always open from inside a shared page).
-document.querySelectorAll('[data-copy]').forEach((btn) => {
-  const label = btn.textContent;
-  btn.addEventListener('click', async () => {
-    const text = btn.dataset.copy;
-    try { await navigator.clipboard.writeText(text); }
-    catch (e) {
-      const r = document.createRange(); const a = document.querySelector('.mail');
-      if (a) { r.selectNodeContents(a); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
-    }
-    btn.textContent = btn.dataset.done;
-    setTimeout(() => { btn.textContent = label; }, 1800);
-  });
-});
