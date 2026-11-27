@@ -53,7 +53,7 @@ export const work = {
       sb: 'pink',
       links: [
         { label: 'View on Behance', href: 'behance' },
-        { label: 'Code on GitHub', href: 'https://github.com/mmsalahova-ux/Kolobok' },
+        { label: 'View live site', href: 'https://kolobok-tau.vercel.app' },
       ],
     },
     {
@@ -70,7 +70,7 @@ export const work = {
       mobile: ['turq-1', { img: 'turq-2', video: 'turq-2' }, 'turq-3', { img: 'turq-4', video: 'turq-4' }],
       tint: '#12161c',
       sb: 'dark',
-      links: [],
+      links: [{ label: 'View live site', href: 'https://turquoise-baku.vercel.app' }],
     },
     {
       id: 'nihaolink',
