@@ -70,7 +70,10 @@ export const work = {
       mobile: ['turq-1', { img: 'turq-2', video: 'turq-2' }, 'turq-3', { img: 'turq-4', video: 'turq-4' }],
       tint: '#12161c',
       sb: 'dark',
-      links: [{ label: 'View live site', href: 'https://turquoise-baku.vercel.app' }],
+      links: [
+        { label: 'View on Behance', href: 'behance' },
+        { label: 'View live site', href: 'https://turquoise-baku.vercel.app' },
+      ],
     },
     {
       id: 'nihaolink',
