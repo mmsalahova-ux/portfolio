@@ -1,0 +1,17 @@
+{
+  "name": "portfolio",
+  "version": "1.0.0",
+  "description": "Portfolio of Maryam Salahova, UX/UI designer",
+  "scripts": {
+    "build": "node src/build.mjs",
+    "start": "node serve.mjs"
+  },
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/cormorant": "^5.3.0",
+    "@fontsource-variable/inter-tight": "^5.3.0",
+    "@fontsource/allura": "^5.3.0",
+    "gsap": "^3.15.1"
+  },
+  "private": true
+}
