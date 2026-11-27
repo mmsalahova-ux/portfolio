@@ -52,7 +52,7 @@ export const work = {
       tint: '#fbe4dd',
       sb: 'pink',
       links: [
-        { label: 'View on Behance', href: 'behance' },
+        { label: 'View on Behance', href: 'https://www.behance.net/gallery/258936435/SaaS-and-Mobile-eCommerce-Design' },
         { label: 'View live site', href: 'https://kolobok-tau.vercel.app' },
       ],
     },
@@ -71,7 +71,7 @@ export const work = {
       tint: '#12161c',
       sb: 'dark',
       links: [
-        { label: 'View on Behance', href: 'behance' },
+        { label: 'View on Behance', href: 'https://www.behance.net/gallery/258762259/Website-and-Mobile-eCommerce-Design' },
         { label: 'View live site', href: 'https://turquoise-baku.vercel.app' },
       ],
     },
