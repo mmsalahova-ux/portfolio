@@ -26,9 +26,13 @@ const mock = (device, inner, { baked = false, cls = '', sb = '' } = {}) => {
   return `<figure class="mock mock--${device}${s ? ' has-sb' : ''}${cls ? ' ' + cls : ''}"><i class="mock__btn mock__btn--l"></i><i class="mock__btn mock__btn--r"></i><span class="mock__body"><span class="mock__screen">${bar}${inner}</span>${device === 'iphone' && !baked ? '<i class="mock__island"></i>' : ''}</span></figure>`;
 };
 
-const mobileBlock = (p) => `
-      <div class="shots shots--strip shots--mobile" style="--tint:${p.tint}">
-        ${p.mobile
+// A laptop with a still screen (used where the live tiles would be too heavy, e.g. on phones).
+const laptop = (src, alt, cls = '') =>
+  `<figure class="laptop ${cls}"><div class="laptop__lid"><div class="shot"><img src="${src}" alt="${alt}" width="1440" height="900" loading="lazy" decoding="async"></div></div><div class="laptop__base" aria-hidden="true"></div></figure>`;
+
+const mobileBlock = (p, desktop = false) => `
+      <div class="shots shots--strip ${desktop ? 'shots--phones-d' : 'shots--mobile'}" style="--tint:${p.tint}">
+        ${(desktop ? p.desktopPhones.map((n) => p.mobile[n]) : p.mobile)
           .map((item, i) => {
             const it = typeof item === 'string' ? { img: item } : item;
             const file = existsSync(`public/img/mobile/${it.img}.webp`) ? `img/mobile/${it.img}.webp` : `img/mobile/${it.img}.jpg`;
@@ -37,7 +41,7 @@ const mobileBlock = (p) => `
             if (it.video) return mock('iphone', `${img}<video muted loop playsinline preload="none" data-src="video/${it.video}.mp4" aria-hidden="true"></video>`, { baked: it.baked, cls: 'phone-video', sb: it.baked ? '' : p.sb });
             return mock('iphone', img, { baked: it.baked, sb: it.baked ? '' : p.sb });
           })
-          .join('')}
+          .join('')}${desktop ? '' : p.webMobile.map((s, i) => laptop(`img/${s}.jpg`, ta(`${p.title}, web screen ${i + 1}`), 'laptop--m')).join('')}
       </div>`;
 
 const projects = work.projects
@@ -49,7 +53,8 @@ const projects = work.projects
         ${p.screens
           .map((s, i) => mock(p.device || 'iphone', `<img src="img/figma/${s}.webp" alt="${ta(`${p.title}, screen ${i + 1}`)}" width="786" height="1704" loading="lazy" decoding="async">`))
           .join('')}
-      </div>
+      </div>${p.web ? `
+      <div class="shots shots--strip shots--web" style="--tint:${p.tint}">${p.web.map((s, i) => laptop(`img/figma/${s}.webp`, ta(`${p.title}, web screen ${i + 1}`), 'laptop--top')).join('')}</div>` : ''}
       <div class="project-row">
         <h3 class="project-title"${p.lang ? ` lang="${p.lang}"` : ''}>${th(p.title)}</h3>
         <div class="project-body">
@@ -76,7 +81,7 @@ const projects = work.projects
             return `<figure class="laptop"><div class="laptop__lid"><div class="shot${it.live ? ' shot-live' : ''}"${live}><img src="${file}" alt="${alt}" width="1440" height="900" loading="lazy" decoding="async">${stage}</div></div><div class="laptop__base" aria-hidden="true"></div></figure>`;
           })
           .join('')}
-      </div>${p.mobile ? mobileBlock(p) : ''}
+      </div>${p.desktopPhones ? mobileBlock(p, true) : ''}${p.mobile ? mobileBlock(p) : ''}
       <div class="project-row">
         <h3 class="project-title"${p.lang ? ` lang="${p.lang}"` : ''}>${th(p.title)}</h3>
         <div class="project-body">
