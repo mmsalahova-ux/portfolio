@@ -71,12 +71,13 @@ function render(C) {
       p.screens
         ? `
     <article class="project" id="${p.id}">
-      <div class="shots shots--strip" style="--tint:${p.tint}">
+      ${p.web ? `      <div class="shots shots--strip shots--web" style="--tint:${p.tint}">${p.web.map((s, i) => laptop(`img/figma/${s}.webp`, ta(`${p.title}, ${ui.webScreen} ${i + 1}`), 'laptop--top')).join('')}</div>
+` : ''}
+<div class="shots shots--strip" style="--tint:${p.tint}">
         ${p.screens
           .map((s, i) => mock(p.device || 'iphone', `<img src="img/figma/${s}.webp" alt="${ta(`${p.title}, ${ui.screen} ${i + 1}`)}" width="786" height="1704" loading="lazy" decoding="async">`))
           .join('')}
-      </div>${p.web ? `
-      <div class="shots shots--strip shots--web" style="--tint:${p.tint}">${p.web.map((s, i) => laptop(`img/figma/${s}.webp`, ta(`${p.title}, ${ui.webScreen} ${i + 1}`), 'laptop--top')).join('')}</div>` : ''}${projectRow(p, true)}
+      </div>${projectRow(p, true)}
     </article>`
         : `
     <article class="project" id="${p.id}">

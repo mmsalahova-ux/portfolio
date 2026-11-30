@@ -309,11 +309,14 @@ main > section:not(.hero) { padding-block: clamp(72px, 9vw, 130px); }
   .shots--mobile .laptop--m + .laptop--m { margin-top: 34px; }
 }
 
-/* phones, Ofisait: four phone screens, and the phone panel and the laptop panel read as one panel */
+/* Ofisait: laptops first, then phones; both panels keep the same gap as everywhere */
+#ofisait .shots.shots--web { margin-top: 0; }
+#ofisait .shots--strip:not(.shots--web) { margin-top: var(--gap-m); }
+/* phones, Ofisait: four phone screens, and the laptop panel and the phone panel read as one panel */
 @media (max-width: 700px) {
   #ofisait .shots--strip:not(.shots--web) .mock:nth-child(5) { display: none; }
-  #ofisait .shots--strip:not(.shots--web) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; padding-bottom: 18px; }
-  #ofisait .shots.shots--web { margin-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; padding-top: 20px; }
+  #ofisait .shots.shots--web { border-bottom-left-radius: 0; border-bottom-right-radius: 0; padding-bottom: 18px; }
+  #ofisait .shots--strip:not(.shots--web) { margin-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; padding-top: 20px; }
 }
 
 /* language switch */
