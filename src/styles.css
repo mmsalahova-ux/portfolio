@@ -219,7 +219,7 @@ main > section:not(.hero) { padding-block: clamp(72px, 9vw, 130px); }
 
 /* Contact */
 .contact { padding-top: clamp(72px, 10vw, 140px); padding-bottom: clamp(12px, 2vw, 28px); overflow: hidden; }
-.contact-lead { font-size: clamp(24px, 3.2vw, 48px); line-height: 1.12; font-weight: 600; letter-spacing: -.02em; word-spacing: .06em; max-width: 22ch; }
+.contact-lead { font-size: clamp(24px, 3.2vw, 48px); line-height: 1.12; font-weight: 600; letter-spacing: -.02em; word-spacing: .06em; max-width: 30ch; }
 /* the blue highlight appears only while the address is pressed */
 .mail { color: var(--accent); text-decoration: none; overflow-wrap: anywhere; text-transform: none; background: linear-gradient(var(--accent), var(--accent)) 0 100% / 0 100% no-repeat; transition: background-size .2s var(--ease), color .2s var(--ease); padding-bottom: 2px; }
 .mail:hover { color: var(--accent-hover); }
@@ -280,11 +280,17 @@ main > section:not(.hero) { padding-block: clamp(72px, 9vw, 130px); }
 @media (max-width: 700px) { .shots.shots--strip { padding: 22px; } }
 
 /* phones: roomier panels around the devices, closer to the desktop proportions */
-.br-m { display: none; }
+.br-m { display: inline; }
 @media (max-width: 700px) {
   .shots.shots--strip, .shots.shots--web { padding: 38px 30px 56px; }
   .shots.shots--web { gap: 34px; }
   .shots--mobile .laptop--m:first-of-type { margin-top: 38px; }
   .shots--mobile .laptop--m + .laptop--m { margin-top: 34px; }
 }
-@media (max-width: 560px) { .br-m { display: inline; } }
+
+/* phones, Ofisait: four phone screens, and the phone panel and the laptop panel read as one panel */
+@media (max-width: 700px) {
+  #ofisait .shots--strip:not(.shots--web) .mock:nth-child(5) { display: none; }
+  #ofisait .shots--strip:not(.shots--web) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; padding-bottom: 18px; }
+  #ofisait .shots.shots--web { margin-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; padding-top: 20px; }
+}
