@@ -180,3 +180,24 @@ export const contact = {
     { label: 'Gmail', href: 'email' },
   ],
 };
+
+// Words used by the page itself (navigation, labels, alt texts). The Russian set is in content.ru.mjs.
+export const ui = {
+  lang: 'en',
+  work: 'Work',
+  about: 'About',
+  dark: 'Dark',
+  light: 'Light',
+  toDark: 'Switch to dark theme',
+  toLight: 'Switch to light theme',
+  backToTop: 'back to top',
+  intro: 'Introduction',
+  tools: 'Tools',
+  screen: 'screen',
+  mobileScreen: 'mobile screen',
+  webScreen: 'web screen',
+  switchLabel: 'RU',
+  switchAria: 'Русская версия',
+  switchHref: 'ru/',
+  switchLang: 'ru',
+};

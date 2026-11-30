@@ -10,7 +10,7 @@ const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
 const port = Number(process.env.PORT) || 4180;
 createServer(async (req, res) => {
   let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-  if (p.endsWith('/')) p += 'index.html';
+  if (!extname(p)) p = p.replace(/\/$/, '') + '/index.html';
   const file = join('dist', normalize(p).replace(/^(\.\.[/\\])+/, ''));
   try {
     const buf = await readFile(file);

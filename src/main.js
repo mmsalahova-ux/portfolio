@@ -20,7 +20,7 @@
   const label = () => {
     if (!toggle) return;
     const dark = root.dataset.theme === 'dark';
-    toggle.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+    toggle.setAttribute('aria-label', dark ? toggle.dataset.ariaLight : toggle.dataset.ariaDark);
     const t = toggle.querySelector('.theme-label');
     if (t) t.textContent = dark ? t.dataset.light : t.dataset.dark;
   };

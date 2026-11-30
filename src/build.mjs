@@ -1,14 +1,12 @@
 import { mkdir, writeFile, cp, rm } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
-import { th, ta } from './tg.mjs';
-import { site, hero, services, work, about, contact } from './content.mjs';
+import { th, ta, setLocale } from './tg.mjs';
+import * as en from './content.mjs';
+import * as ru from './content.ru.mjs';
 
 const FIGMA = 'https://www.figma.com/design/ROaubHPOmsAdRWJMcg7zwc/Portfolio-MS';
-const url = (key) =>
-  key === 'email' ? `mailto:${site.email}` : key.startsWith('figma:') ? `${FIGMA}?node-id=${key.slice(6)}` : site[key] ?? key;
 
-// A phone drawn in CSS. The screen takes any content (image, video). Screens that already show the
-// dynamic island (exported from a mockup) pass baked: true and do not get a second one.
+// Status bar colours for screens captured from real sites (they have no status bar of their own).
 const SB = {
   dark: { bg: '#07080c', fg: '#ffffff' },
   light: { bg: '#ececef', fg: '#101114' },
@@ -19,61 +17,75 @@ const SB_ICONS =
 
 // A phone drawn in CSS. The screen takes any content (image, video). Screens that already show the
 // dynamic island (exported from a mockup) pass baked: true and do not get a second one. Screens captured
-// from a real site get a status bar in the colour of the site's header (sb), because the site has none.
+// from a real site get a status bar in the colour of the site's header (sb).
 const mock = (device, inner, { baked = false, cls = '', sb = '' } = {}) => {
   const s = SB[sb];
   const bar = s ? `<span class="mock__sb" style="--sb:${s.bg};--sbfg:${s.fg}"><b>9:41</b>${SB_ICONS}</span>` : '';
   return `<figure class="mock mock--${device}${s ? ' has-sb' : ''}${cls ? ' ' + cls : ''}"><i class="mock__btn mock__btn--l"></i><i class="mock__btn mock__btn--r"></i><span class="mock__body"><span class="mock__screen">${bar}${inner}</span>${device === 'iphone' && !baked ? '<i class="mock__island"></i>' : ''}</span></figure>`;
 };
 
-// A laptop with a still screen (used where the live tiles would be too heavy, e.g. on phones).
+// A laptop with a still screen.
 const laptop = (src, alt, cls = '') =>
   `<figure class="laptop ${cls}"><div class="laptop__lid"><div class="shot"><img src="${src}" alt="${alt}" width="1440" height="900" loading="lazy" decoding="async"></div></div><div class="laptop__base" aria-hidden="true"></div></figure>`;
 
-const mobileBlock = (p, desktop = false) => `
+function render(C) {
+  const { site, hero, services, work, about, contact, ui } = C;
+  setLocale(ui.lang);
+
+  const url = (key) =>
+    key === 'email' ? `mailto:${site.email}` : key.startsWith('figma:') ? `${FIGMA}?node-id=${key.slice(6)}` : site[key] ?? key;
+  const lang = (p) => (p.lang ? ` lang="${p.lang}"` : '');
+
+  const mobileBlock = (p, desktop = false) => `
       <div class="shots shots--strip ${desktop ? 'shots--phones-d' : 'shots--mobile'}" style="--tint:${p.tint}">
         ${(desktop ? p.desktopPhones.map((n) => p.mobile[n]) : p.mobile.slice(0, p.mobileCount || p.mobile.length))
           .map((item, i) => {
             const it = typeof item === 'string' ? { img: item } : item;
             const file = existsSync(`public/img/mobile/${it.img}.webp`) ? `img/mobile/${it.img}.webp` : `img/mobile/${it.img}.jpg`;
-            const alt = ta(`${p.title}, mobile screen ${i + 1}`);
+            const alt = ta(`${p.title}, ${ui.mobileScreen} ${i + 1}`);
             const img = `<img src="${file}" alt="${alt}" width="524" height="1136" loading="lazy" decoding="async">`;
             if (it.video) return mock('iphone', `${img}<video muted loop playsinline preload="none" data-src="video/${it.video}.mp4" aria-hidden="true"></video>`, { baked: it.baked, cls: 'phone-video', sb: it.baked ? '' : p.sb });
             return mock('iphone', img, { baked: it.baked, sb: it.baked ? '' : p.sb });
           })
-          .join('')}${desktop ? '' : p.webMobile.map((s, i) => laptop(`img/${s}.jpg`, ta(`${p.title}, web screen ${i + 1}`), 'laptop--m')).join('')}
+          .join('')}${desktop ? '' : p.webMobile.map((s, i) => laptop(`img/${s}.jpg`, ta(`${p.title}, ${ui.webScreen} ${i + 1}`), 'laptop--m')).join('')}
       </div>`;
 
-const projects = work.projects
-  .map((p) =>
-    p.screens
-      ? `
+  const actions = (p, plain) =>
+    p.links.length
+      ? `<div class="actions">${p.links
+          .map((l, i) => `<a class="btn${!plain && i ? ' btn-ghost' : ''}" href="${url(l.href)}" target="_blank" rel="noopener">${th(l.label)}</a>`)
+          .join('')}</div>`
+      : '';
+
+  const projectRow = (p, plain) => `
+      <div class="project-row">
+        <h3 class="project-title"${lang(p)}>${th(p.title)}</h3>
+        <div class="project-body">
+          <p>${th(p.text)}</p>
+          ${actions(p, plain)}
+        </div>
+      </div>`;
+
+  const projects = work.projects
+    .map((p) =>
+      p.screens
+        ? `
     <article class="project" id="${p.id}">
       <div class="shots shots--strip" style="--tint:${p.tint}">
         ${p.screens
-          .map((s, i) => mock(p.device || 'iphone', `<img src="img/figma/${s}.webp" alt="${ta(`${p.title}, screen ${i + 1}`)}" width="786" height="1704" loading="lazy" decoding="async">`))
+          .map((s, i) => mock(p.device || 'iphone', `<img src="img/figma/${s}.webp" alt="${ta(`${p.title}, ${ui.screen} ${i + 1}`)}" width="786" height="1704" loading="lazy" decoding="async">`))
           .join('')}
       </div>${p.web ? `
-      <div class="shots shots--strip shots--web" style="--tint:${p.tint}">${p.web.map((s, i) => laptop(`img/figma/${s}.webp`, ta(`${p.title}, web screen ${i + 1}`), 'laptop--top')).join('')}</div>` : ''}
-      <div class="project-row">
-        <h3 class="project-title"${p.lang ? ` lang="${p.lang}"` : ''}>${th(p.title)}</h3>
-        <div class="project-body">
-          <p>${th(p.text)}</p>
-          <div class="actions">${p.links
-            .map((l) => `<a class="btn" href="${url(l.href)}" target="_blank" rel="noopener">${th(l.label)}</a>`)
-            .join('')}</div>
-        </div>
-      </div>
+      <div class="shots shots--strip shots--web" style="--tint:${p.tint}">${p.web.map((s, i) => laptop(`img/figma/${s}.webp`, ta(`${p.title}, ${ui.webScreen} ${i + 1}`), 'laptop--top')).join('')}</div>` : ''}${projectRow(p, true)}
     </article>`
-      : (
-    (p) => `
+        : `
     <article class="project" id="${p.id}">
       <div class="shots shots--laptops">
         ${p.images
           .map((item, i) => {
             const it = typeof item === 'string' ? { img: item } : item;
             const file = existsSync(`public/img/${it.img}.jpg`) ? `img/${it.img}.jpg` : `img/${it.img}.png`;
-            const alt = ta(`${p.title}, screen ${i + 1}`);
+            const alt = ta(`${p.title}, ${ui.screen} ${i + 1}`);
             const live = it.live
               ? ` data-live="${it.live}" data-mode="${it.mode || 'load'}"${it.target ? ` data-target="${it.target}"` : ''}${it.span ? ` data-span="${it.span}"` : ''}${it.hold ? ` data-hold="${it.hold}"` : ''}${it.offset ? ` data-offset="${it.offset}"` : ''} data-title="${alt}"`
               : '';
@@ -81,28 +93,12 @@ const projects = work.projects
             return `<figure class="laptop"><div class="laptop__lid"><div class="shot${it.live ? ' shot-live' : ''}"${live}><img src="${file}" alt="${alt}" width="1440" height="900" loading="lazy" decoding="async">${stage}</div></div><div class="laptop__base" aria-hidden="true"></div></figure>`;
           })
           .join('')}
-      </div>${p.desktopPhones ? mobileBlock(p, true) : ''}${p.mobile ? mobileBlock(p) : ''}
-      <div class="project-row">
-        <h3 class="project-title"${p.lang ? ` lang="${p.lang}"` : ''}>${th(p.title)}</h3>
-        <div class="project-body">
-          <p>${th(p.text)}</p>
-          ${
-            p.links.length
-              ? `<div class="actions">${p.links
-                  .map(
-                    (l, i) =>
-                      `<a class="btn ${i ? 'btn-ghost' : ''}" href="${url(l.href)}" target="_blank" rel="noopener">${th(l.label)}</a>`,
-                  )
-                  .join('')}</div>`
-              : ''
-          }
-        </div>
-      </div>
-    </article>`)(p),
-  )
-  .join('');
+      </div>${p.desktopPhones ? mobileBlock(p, true) : ''}${p.mobile ? mobileBlock(p) : ''}${projectRow(p, false)}
+    </article>`,
+    )
+    .join('');
 
-const education = `
+  const education = `
   <div class="edu">
     <h3 class="label">${th(about.education.heading)}</h3>
     <ul class="timeline">${about.education.items
@@ -113,14 +109,17 @@ const education = `
       .join('')}</ul>
   </div>`;
 
-const html = `<!doctype html>
-<html lang="en" data-theme="light">
+  const other = ui.lang === 'en' ? 'ru' : 'en';
+
+  return `<!doctype html>
+<html lang="${ui.lang}" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${ta(site.title)}</title>
 <meta name="description" content="${ta(site.description)}">
 <meta name="theme-color" content="#ffffff">
+<link rel="alternate" hreflang="${other}" href="${ui.switchHref}">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -130,18 +129,19 @@ const html = `<!doctype html>
 </head>
 <body>
 <header class="bar">
-  <a class="brand" href="#top" aria-label="${ta(site.name)}, back to top">${th(site.mark)}</a>
-  <a class="navlink" href="#work">${th('Work')}</a>
-  <button class="theme" type="button" aria-label="Switch to dark theme">
+  <a class="brand" href="#top" aria-label="${ta(site.name)}, ${ta(ui.backToTop)}">${th(site.mark)}</a>
+  <a class="navlink" href="#work">${th(ui.work)}</a>
+  <button class="theme" type="button" aria-label="${ta(ui.toDark)}" data-aria-dark="${ta(ui.toDark)}" data-aria-light="${ta(ui.toLight)}">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3.8a8.2 8.2 0 0 0 0 16.4z" fill="currentColor"/></svg>
-    <span class="theme-label" data-dark="${th('Dark')}" data-light="${th('Light')}">${th('Dark')}</span>
+    <span class="theme-label" data-dark="${th(ui.dark)}" data-light="${th(ui.light)}">${th(ui.dark)}</span>
   </button>
-  <a class="navlink" href="#about">${th('About')}</a>
+  <a class="navlink" href="#about">${th(ui.about)}</a>
   <a class="navlink talk" href="${site.telegram}" target="_blank" rel="noopener">${th(hero.cta)}</a>
+  <a class="lang" href="${ui.switchHref}" hreflang="${ui.switchLang}" lang="${ui.switchLang}" aria-label="${ta(ui.switchAria)}">${ui.switchLabel}</a>
 </header>
 
 <main id="top">
-  <section class="hero" aria-label="Introduction">
+  <section class="hero" aria-label="${ta(ui.intro)}">
     <canvas id="butterfly" aria-hidden="true"></canvas>
     <div class="wrap hero-grid">
       <h1 class="tagline" data-intro>${th(hero.tagline)}</h1>
@@ -159,7 +159,7 @@ const html = `<!doctype html>
       <ul class="steps">${services.steps
         .map((s) => `<li class="step"><h3>${th(s.title)}</h3><p>${th(s.text)}</p></li>`)
         .join('')}</ul>
-      <ul class="tools" aria-label="Tools">${services.tools.map((t) => `<li>${th(t)}</li>`).join('')}</ul>
+      <ul class="tools" aria-label="${ta(ui.tools)}">${services.tools.map((t) => `<li>${th(t)}</li>`).join('')}</ul>
     </div>
   </section>
 
@@ -200,14 +200,16 @@ const html = `<!doctype html>
 </body>
 </html>
 `;
+}
+
+// A page in /ru/ is one level deeper: every relative asset reference gets a "../" in front.
+const deeper = (html) =>
+  html.replace(/\b(src|href|data-src|data-live)="(?!https?:|#|mailto:|\.\.\/|\/|data:)([^"]+)"/g, '$1="../$2"');
 
 await rm('dist', { recursive: true, force: true });
-await mkdir('dist', { recursive: true });
-await writeFile('dist/index.html', html);
+await mkdir('dist/ru', { recursive: true });
+await writeFile('dist/index.html', render(en));
+await writeFile('dist/ru/index.html', deeper(render(ru)));
 await cp('public', 'dist', { recursive: true });
-await cp('src/styles.css', 'dist/styles.css');
-await cp('src/main.js', 'dist/main.js');
-await cp('src/butterfly.js', 'dist/butterfly.js');
-await cp('src/live.js', 'dist/live.js');
-await cp('src/video.js', 'dist/video.js');
-console.log('built dist/index.html');
+for (const f of ['styles.css', 'main.js', 'butterfly.js', 'live.js', 'video.js']) await cp(`src/${f}`, `dist/${f}`);
+console.log('built dist/index.html and dist/ru/index.html');
