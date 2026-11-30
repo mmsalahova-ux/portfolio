@@ -32,7 +32,7 @@ const laptop = (src, alt, cls = '') =>
 
 const mobileBlock = (p, desktop = false) => `
       <div class="shots shots--strip ${desktop ? 'shots--phones-d' : 'shots--mobile'}" style="--tint:${p.tint}">
-        ${(desktop ? p.desktopPhones.map((n) => p.mobile[n]) : p.mobile)
+        ${(desktop ? p.desktopPhones.map((n) => p.mobile[n]) : p.mobile.slice(0, p.mobileCount || p.mobile.length))
           .map((item, i) => {
             const it = typeof item === 'string' ? { img: item } : item;
             const file = existsSync(`public/img/mobile/${it.img}.webp`) ? `img/mobile/${it.img}.webp` : `img/mobile/${it.img}.jpg`;
