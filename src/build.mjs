@@ -184,7 +184,7 @@ const html = `<!doctype html>
 
 <footer class="contact" id="contact">
   <div class="wrap">
-    <p class="contact-lead">${contact.heading.map(th).join('<br>')} <a class="mail" href="mailto:${site.email}">${site.email}</a></p>
+    <p class="contact-lead">${contact.heading.map((l) => (Array.isArray(l) ? l.map(th).join('<br class="br-m"> ') : th(l))).join('<br>')} <a class="mail" href="mailto:${site.email}">${site.email}</a></p>
     <ul class="links">${contact.links
       .map((l) => `<li><a class="btn btn-ghost" href="${url(l.href)}" ${l.href === 'email' ? '' : 'target="_blank" rel="noopener"'}>${th(l.label)}</a></li>`)
       .join('')}</ul>

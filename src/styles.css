@@ -278,3 +278,13 @@ main > section:not(.hero) { padding-block: clamp(72px, 9vw, 130px); }
 /* panels: 40px corners everywhere, smooth edges */
 .shots--strip, .shots.shots--web, .shots.shots--phones-d { border-radius: 40px; }
 @media (max-width: 700px) { .shots.shots--strip { padding: 22px; } }
+
+/* phones: roomier panels around the devices, closer to the desktop proportions */
+.br-m { display: none; }
+@media (max-width: 700px) {
+  .shots.shots--strip, .shots.shots--web { padding: 38px 30px 56px; }
+  .shots.shots--web { gap: 34px; }
+  .shots--mobile .laptop--m:first-of-type { margin-top: 38px; }
+  .shots--mobile .laptop--m + .laptop--m { margin-top: 34px; }
+}
+@media (max-width: 560px) { .br-m { display: inline; } }

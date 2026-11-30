@@ -172,7 +172,7 @@ export const about = {
 };
 
 export const contact = {
-  heading: ['Have questions, ideas, or just curious?', 'Drop me a message at'],
+  heading: [['Have questions, ideas,', 'or just curious?'], 'Drop me a message at'],
   links: [
     { label: 'Behance', href: 'behance' },
     { label: 'GitHub', href: 'github' },
